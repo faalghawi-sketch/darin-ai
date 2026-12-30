@@ -179,7 +179,11 @@ $('pdf').onclick=()=>{if(!window.jspdf)return $('note').textContent='تعذّر 
 <script>
 const pages=['cover','about','ice','s1','s2','s3','s4','s5','refs','last'];
 const bar=document.createElement('div');bar.id='prog';
-function show(id){pages.forEach(p=>document.getElementById(p).hidden=p!==id);
+function show(id){
+let msg='';
+for(let k=0;k<pages.indexOf(id);k++){const q=document.querySelector('#'+pages[k]+' .quiz');if(q&&score(q,boxes.indexOf(q))<2){id=pages[k];msg='أجيبي عن سؤالي هذا القسم إجابة صحيحة للانتقال إلى ما بعده.';break}}
+setTimeout(()=>{if(msg){const m=document.querySelector('#'+id+' .quiz .msg');m.textContent=msg;m.scrollIntoView({block:'center'})}});
+pages.forEach(p=>document.getElementById(p).hidden=p!==id);
 const i=pages.indexOf(id),pc=Math.round(i/(pages.length-1)*100),sec=document.getElementById(id);
 if(i>0){bar.innerHTML=`<p style="margin:1rem 0 .2rem;font-weight:bold">مستوى التقدم: ${pc}%</p><div role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" style="background:var(--line);border-radius:99px;height:14px;overflow:hidden"><div style="width:${pc}%;height:100%;background:var(--ac)"></div></div>`;sec.insertBefore(bar,sec.querySelector(':scope > .next'))}
 const t=document.getElementById('top');t.hidden=i<1;t.innerHTML=`مستوى التقدم: ${pc}% <progress max="100" value="${pc}" style="width:100%;accent-color:var(--ac)"></progress>`;
