@@ -7,12 +7,12 @@
 <meta name="claude:search" content="ورشة عمل تفاعلية بالعربية عن الذكاء الاصطناعي التوليدي في التعليم. تقرأ المشاركة الأقسام وتجيب عن أسئلتها ثم تكتب اسمها لتظهر شهادة حضور.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;700&display=swap">
 <style>
-:root{--bg:#f3f9ff;--card:#fff;--ink:#3d4a63;--ac:#4f76a8;--on:#fff;--line:#d6e8f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2333;--card:#252f44;--ink:#eef4ff;--ac:#a9cdf2;--on:#1b2333;--line:#3b4a66;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1b2333;--card:#252f44;--ink:#eef4ff;--ac:#a9cdf2;--on:#1b2333;--line:#3b4a66;color-scheme:dark}
+:root{--bg:#eaf6ee;--card:#fff;--ink:#37433d;--ac:#2e7a55;--on:#fff;--line:#d5e9dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c2420;--card:#27322c;--ink:#eff7f2;--ac:#9ad9b7;--on:#1c2420;--line:#43544a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c2420;--card:#27322c;--ink:#eff7f2;--ac:#9ad9b7;--on:#1c2420;--line:#43544a;color-scheme:dark}
 html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 'Baloo Bhaijaan 2','Tajawal',Tahoma,sans-serif}
-header{background:linear-gradient(120deg,#cfe8ff,#e8dcff 50%,#d6f5e6);color:#3d4a63;text-align:center;padding:3rem 1rem}
+header{background:linear-gradient(120deg,#cdeed9,#fff3f1 50%,#ffd3d3);color:#3d4a63;text-align:center;padding:3rem 1rem}
 header h1{font-size:clamp(1.8rem,6vw,3rem);line-height:1.4;margin:.4rem}
 nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:.4rem;overflow-x:auto;padding:.6rem;z-index:2}
 nav a{white-space:nowrap;color:var(--ac);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:.1rem .9rem;margin:auto}
@@ -29,6 +29,11 @@ canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);mar
 .next{display:block;width:fit-content;margin-inline-start:auto;background:var(--ac);color:var(--on);text-decoration:none;font-weight:bold;border-radius:99px;padding:.4rem 1.6rem;margin-top:1rem}
 @media print{header,nav,section:not(#last),#form,#tools{display:none}section{border:0;box-shadow:none}}
 [hidden]{display:none!important}
+body{background:linear-gradient(160deg,#d9f2e2,#fdf6f3 50%,#ffdede) fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(160deg,#17271e,#1c2420 50%,#33201f) fixed}}
+section:nth-of-type(odd){border-top:8px solid #8fcfa8}section:nth-of-type(even){border-top:8px solid #ee9a9a}header h1{color:#2e7a55}h2{color:#b4474b}
+@media (prefers-color-scheme:dark){h2{color:#f2a9ab}header{color:#37433d}}
+input[type=radio]{width:auto;margin:0 0 0 .5rem}
 </style>
 </head>
 <body>
@@ -198,15 +203,19 @@ function testScore(p){const v=T.map((x,i)=>document.querySelector(`input[name="$
 document.addEventListener('change',e=>{if(!e.target.closest('.test'))return;const a=testScore('pre'),b=testScore('post');if(b!==null)document.querySelector('#post .msg').textContent=`نتيجتك: القبلي ${a} من 2، والبعدي ${b} من 2.`});
 const pages=['cover','about','pre','s1','s2','s3','s4','s5','post','refs','last'];
 const bar=document.createElement('div');bar.id='prog';
+const UNITS=['pre','s1','s2','s3','s4','s5','post'];
+function done(p){const s=document.getElementById(p),q=s.querySelector('.quiz');return q?score(q,boxes.indexOf(q))===2:testScore(p)!==null}
+function upd(id){const n=UNITS.filter(done).length,pc=Math.round(n/UNITS.length*100),t=document.getElementById('top');
+t.hidden=!n||id==='cover';t.innerHTML=`مستوى التقدم: ${pc}% <progress max="100" value="${pc}" style="width:100%;accent-color:var(--ac)"></progress>`;
+bar.remove();if(UNITS.includes(id)&&done(id)){bar.innerHTML='<p style="font-weight:bold">✅ أنجزتِ هذا القسم. '+t.innerHTML+'</p>';const s=document.getElementById(id);s.insertBefore(bar,s.querySelector(':scope > .next'))}}
+document.addEventListener('change',()=>upd(pages.find(p=>!document.getElementById(p).hidden)));
 function show(id){
 let msg='';
 for(let k=0;k<pages.indexOf(id);k++){const q=document.querySelector('#'+pages[k]+' .quiz');if(document.querySelector('#'+pages[k]+' .test')&&testScore(pages[k])===null){id=pages[k];msg='أجيبي عن السؤالين للانتقال.';break}
 if(q&&score(q,boxes.indexOf(q))<2){id=pages[k];msg='أجيبي عن سؤالي هذا القسم إجابة صحيحة للانتقال إلى ما بعده.';break}}
 setTimeout(()=>{if(msg){const m=(document.querySelector('#'+id+' .quiz .msg')||document.querySelector('#'+id+' .msg'));m.textContent=msg;m.scrollIntoView({block:'center'})}});
 pages.forEach(p=>document.getElementById(p).hidden=p!==id);
-const i=pages.indexOf(id),pc=Math.round(i/(pages.length-1)*100),sec=document.getElementById(id);
-if(i>0){bar.innerHTML=`<p style="margin:1rem 0 .2rem;font-weight:bold">مستوى التقدم: ${pc}%</p><div role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" style="background:var(--line);border-radius:99px;height:14px;overflow:hidden"><div style="width:${pc}%;height:100%;background:var(--ac)"></div></div>`;sec.insertBefore(bar,sec.querySelector(':scope > .next'))}
-const t=document.getElementById('top');t.hidden=i<1;t.innerHTML=`مستوى التقدم: ${pc}% <progress max="100" value="${pc}" style="width:100%;accent-color:var(--ac)"></progress>`;
+upd(id);
 scrollTo(0,0)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();show(a.getAttribute('href').slice(1))});
 show('cover');
